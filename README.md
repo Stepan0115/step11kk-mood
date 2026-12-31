@@ -2,6 +2,8 @@
 
 Личный дневник настроения в стиле «светлое жидкое стекло»: **сайт (PWA)** и **Android-приложение (APK)** из одной кодовой базы. Одна оценка в день от 1 до 10, эмодзи и подписи, заметка, календарь, честная статистика, умные напоминания, домашний виджет и резервные копии.
 
+**Опубликованный сайт:** https://stepan0115.github.io/step11kk-mood/
+
 > Всё работает **локально-first**: без регистрации, без интернета и без единого платного сервиса. Облачная синхронизация и Web Push подключаются опционально на бесплатном тарифе Supabase.
 
 ---
@@ -79,9 +81,16 @@ VITE_VAPID_PUBLIC_KEY=<публичный VAPID-ключ>
 
 ### GitHub Pages
 
-1. В `vite.config.ts` уже стоит `base: './'` — сборка работает из подпапки `https://user.github.io/repo/`.
-2. Опубликуйте содержимое `dist/` (например, через `actions/deploy-pages` или пакет `gh-pages`).
-3. Для SPA с HashRouter дополнительная настройка rewrite не нужна.
+Сайт уже опубликован: **https://stepan0115.github.io/step11kk-mood/** (репозиторий: https://github.com/Stepan0115/step11kk-mood).
+
+Как обновить сайт после изменений:
+
+```bash
+pnpm build          # собрать dist/
+pnpm deploy:pages   # отправить dist/ в ветку gh-pages (git push --force)
+```
+
+`scripts/deploy-pages.mjs` кладёт содержимое `dist/` (вместе с `.nojekyll`) в ветку `gh-pages` и пушит её в `origin`. В настройках репозитория **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `gh-pages` / `/ (root)`**. В `vite.config.ts` стоит `base: './'`, поэтому сборка работает из подпапки `https://<user>.github.io/<repo>/`, а HashRouter не требует rewrite-правил.
 
 > Web Push и установка PWA требуют HTTPS (или `localhost`). На GitHub Pages и Cloudflare Pages HTTPS включён по умолчанию.
 

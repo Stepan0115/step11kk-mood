@@ -13,6 +13,7 @@
     "test:watch": "vitest",
     "icons": "node scripts/generate-icons.mjs",
     "android:assets": "node scripts/generate-android-assets.mjs",
+    "deploy:pages": "node scripts/deploy-pages.mjs",
     "android:sync": "pnpm build && cap sync android",
     "android:apk": "cd android && gradlew.bat assembleDebug"
   },
