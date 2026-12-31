@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_channel_name">Mood reminders</string>
+    <string name="notification_channel_description">Daily reminder to rate your day</string>
+    <string name="widget_description">Quick daily rating and your mood over the last 7 days</string>
+</resources>

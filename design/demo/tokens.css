@@ -1,0 +1,596 @@
+/* ============================================================================
+   DESIGN.MD — «Светлое жидкое стекло»
+   tokens.css · v1.1
+   Все значения синхронизированы с DESIGN.md. Компоненты не содержат hex —
+   только var(--token).
+   ========================================================================== */
+
+/* ---------- 1. Токены: светлая тема (по умолчанию) ---------- */
+:root {
+  --font-sans: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Inter Tight", "Inter", "Helvetica Neue", Arial, sans-serif;
+
+  /* фон и база */
+  --bg: #aeb5bf;
+  --bg-top: #cdd2d9;
+  --bg-bottom: #8e97a3;
+  --glow-1: rgba(255, 255, 255, 0.62);
+  --spot-cool: rgba(137, 147, 160, 0.88);
+  --spot-deep: rgba(72, 82, 96, 0.6);
+
+  /* текст и линии */
+  --text: #1b2027;
+  --muted: rgba(27, 32, 39, 0.62);
+  --line: rgba(24, 29, 36, 0.16);
+  --text-on-dark: #ffffff;
+
+  /* стекло */
+  --glass: rgba(255, 255, 255, 0.34);
+  --glass-strong: rgba(255, 255, 255, 0.5);
+  --field-bg: rgba(255, 255, 255, 0.38);
+  --glass-line: rgba(255, 255, 255, 0.58);
+  --glass-highlight: rgba(255, 255, 255, 0.75);
+  --glass-shadow: rgba(20, 26, 34, 0.16);
+  --glass-tint: rgba(30, 36, 44, 0.06);
+  --blur: 22px;
+
+  /* акцент */
+  --accent: #2b3138;
+  --accent-strong: #14181d;
+  --accent-soft: rgba(24, 29, 36, 0.12);
+  --pill-a: #4a515b;
+  --pill-b: #1c2128;
+  --btn-a: #4c535d;
+  --btn-b: #1e232a;
+  --btn-a-hover: #59616c;
+  --btn-b-hover: #272d35;
+  --ring-from: #8e99a6;
+  --ring-to: #1b2027;
+  --prog-from: #7c8794;
+  --prog-to: #1b2027;
+
+  /* семантика */
+  --danger: #9e3e34;
+  --danger-bg: rgba(158, 62, 52, 0.1);
+  --danger-line: rgba(158, 62, 52, 0.24);
+
+  /* геометрия / плотность (comfy) */
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r-lg: 20px;
+  --r-full: 999px;
+  --row-h: 56px;
+  --ctl-h: 44px;
+  --tab-h: 32px;
+  --chip-h: 34px;
+  --pad-card: 20px;
+  --pad-panel: 24px;
+  --pad-modal: 32px;
+  --gap: 16px;
+  --section-gap: 48px;
+
+  /* тени */
+  --e1: 0 1px 2px rgba(20, 26, 34, 0.1), 0 4px 12px -4px rgba(20, 26, 34, 0.1);
+  --e2: 0 8px 24px -8px rgba(20, 26, 34, 0.16), 0 2px 6px rgba(20, 26, 34, 0.06);
+  --e3: 0 24px 48px -12px rgba(20, 26, 34, 0.24), 0 4px 12px -4px rgba(20, 26, 34, 0.12);
+
+  /* движение */
+  --t-fast: 140ms;
+  --t-base: 240ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* ---------- 2. Токены: тёмная тема ---------- */
+[data-theme="dark"] {
+  --bg: #161a1f;
+  --bg-top: #242b33;
+  --bg-bottom: #0e1115;
+  --glow-1: rgba(255, 255, 255, 0.1);
+  --spot-cool: rgba(70, 84, 102, 0.55);
+  --spot-deep: rgba(4, 6, 9, 0.7);
+
+  --text: #e9edf2;
+  --muted: rgba(233, 237, 242, 0.64);
+  --line: rgba(255, 255, 255, 0.12);
+
+  --glass: rgba(255, 255, 255, 0.07);
+  --glass-strong: rgba(255, 255, 255, 0.11);
+  --field-bg: rgba(255, 255, 255, 0.08);
+  --glass-line: rgba(255, 255, 255, 0.18);
+  --glass-highlight: rgba(255, 255, 255, 0.28);
+  --glass-shadow: rgba(0, 0, 0, 0.44);
+  --glass-tint: rgba(0, 0, 0, 0.18);
+
+  --accent: #c9d2dc;
+  --accent-strong: #eff3f7;
+  --accent-soft: rgba(255, 255, 255, 0.14);
+  --pill-a: #e7ecf2;
+  --pill-b: #b9c2ce;
+  --btn-a: #e7ecf2;
+  --btn-b: #b9c2ce;
+  --btn-a-hover: #f2f6fa;
+  --btn-b-hover: #c6cfda;
+  --ring-from: #5f6a78;
+  --ring-to: #e7ecf2;
+  --prog-from: #5f6a78;
+  --prog-to: #e7ecf2;
+
+  --danger: #d9705f;
+  --danger-bg: rgba(217, 112, 95, 0.14);
+  --danger-line: rgba(217, 112, 95, 0.3);
+
+  --e1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 12px -4px rgba(0, 0, 0, 0.24);
+  --e2: 0 8px 24px -8px rgba(0, 0, 0, 0.4), 0 2px 6px rgba(0, 0, 0, 0.2);
+  --e3: 0 24px 48px -12px rgba(0, 0, 0, 0.55), 0 4px 12px -4px rgba(0, 0, 0, 0.3);
+}
+
+/* ---------- 3. Плотность ---------- */
+[data-density="compact"] {
+  --row-h: 40px;
+  --ctl-h: 34px;
+  --tab-h: 28px;
+  --chip-h: 26px;
+  --pad-card: 14px;
+  --pad-panel: 16px;
+  --pad-modal: 24px;
+  --gap: 8px;
+  --section-gap: 32px;
+}
+
+[data-theme="dark"] .ring-stop-a { stop-color: var(--ring-from); }
+[data-theme="dark"] .ring-stop-b { stop-color: var(--ring-to); }
+
+/* ---------- 4. База ---------- */
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; background-color: var(--bg); }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(60% 45% at 78% 8%, var(--glow-1), transparent 70%),
+    radial-gradient(55% 50% at 12% 30%, var(--spot-cool), transparent 72%),
+    radial-gradient(70% 45% at 50% 108%, var(--spot-deep), transparent 70%),
+    linear-gradient(180deg, var(--bg-top) 0%, var(--bg) 48%, var(--bg-bottom) 100%);
+  background-attachment: fixed;
+  transition: color var(--t-base) var(--ease-out), background-color var(--t-base) var(--ease-out);
+}
+
+@media (max-width: 768px) {
+  body { background-attachment: scroll; }
+}
+
+h1, h2, h3, p { margin: 0; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+::selection { background: var(--accent-soft); }
+
+:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 1px var(--accent);
+  border-radius: inherit;
+}
+
+/* ---------- 5. Типографика ---------- */
+.t-display { font-family: var(--font-display); font-size: clamp(36px, 5vw, 56px); font-weight: 800; line-height: 1.02; letter-spacing: -0.04em; text-wrap: balance; }
+.t-h1 { font-family: var(--font-display); font-size: clamp(30px, 3.6vw, 40px); font-weight: 700; line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance; }
+.t-h2 { font-size: 28px; font-weight: 600; line-height: 1.12; letter-spacing: -0.02em; }
+.t-h3 { font-size: 22px; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; }
+.t-body-lg { font-size: 17px; line-height: 1.5; }
+.t-body { font-size: 15px; line-height: 1.5; }
+.t-label { font-size: 15px; font-weight: 500; line-height: 1; }
+.t-caption { font-size: 13px; font-weight: 500; line-height: 1.4; letter-spacing: 0.01em; }
+.t-overline { font-size: 11px; font-weight: 600; line-height: 1.3; letter-spacing: 0.04em; text-transform: uppercase; }
+.t-timer { font-size: clamp(44px, 6vw, 64px); font-weight: 500; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+
+/* ---------- 6. Вордмарк ---------- */
+.wordmark {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 24px;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+  color: var(--text);
+}
+.wordmark--on-dark { color: var(--text-on-dark); }
+.wordmark__descriptor {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---------- 7. Стекло ---------- */
+.glass {
+  background: linear-gradient(180deg, var(--glass), var(--glass-tint));
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(140%);
+  backdrop-filter: blur(var(--blur)) saturate(140%);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--r-lg);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 24px 48px -12px var(--glass-shadow);
+}
+.glass--strong {
+  background: linear-gradient(180deg, var(--glass-strong), var(--glass-tint));
+}
+/* fallback без поддержки backdrop-filter */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { background: color-mix(in oklab, var(--glass-strong) 85%, var(--bg)); }
+}
+
+/* ---------- 8. Кнопки ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: var(--ctl-h);
+  padding: 0 18px;
+  border-radius: var(--r-sm);
+  border: 1px solid transparent;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  transition: transform var(--t-fast) var(--ease-out),
+              background var(--t-fast) var(--ease-out),
+              box-shadow var(--t-fast) var(--ease-out),
+              opacity var(--t-fast) var(--ease-out);
+}
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: 0.45; pointer-events: none; }
+
+.btn--primary {
+  background: linear-gradient(180deg, var(--btn-a), var(--btn-b));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), var(--e1);
+  color: var(--text-on-dark);
+}
+.btn--primary:hover {
+  background: linear-gradient(180deg, var(--btn-a-hover), var(--btn-b-hover));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), var(--e2);
+}
+[data-theme="dark"] .btn--primary { color: #14181d; }
+
+.btn--ghost {
+  background: var(--glass);
+  border-color: var(--glass-line);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  color: var(--text);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.btn--ghost:hover { background: var(--glass-strong); }
+
+.btn--danger {
+  background: var(--danger-bg);
+  border-color: var(--danger-line);
+  color: var(--danger);
+}
+.btn--danger:hover { background: color-mix(in oklab, var(--danger) 18%, transparent); }
+
+.btn--icon { width: var(--ctl-h); padding: 0; }
+
+/* ---------- 9. Иконки (Lucide, штрих 1.5) ---------- */
+.icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icon--sm { width: 16px; height: 16px; }
+.icon--lg { width: 32px; height: 32px; }
+
+/* ---------- 10. Вкладки и чипы ---------- */
+.tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--r-full);
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  flex-wrap: wrap;
+}
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--tab-h);
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-full);
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+}
+.tab:hover { background: var(--accent-soft); color: var(--text); }
+.tab[aria-selected="true"] {
+  background: linear-gradient(180deg, var(--pill-a), var(--pill-b));
+  color: var(--text-on-dark);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), var(--e1);
+}
+[data-theme="dark"] .tab[aria-selected="true"] { color: #14181d; }
+
+.tab[aria-pressed="true"] {
+  background: linear-gradient(180deg, var(--pill-a), var(--pill-b));
+  color: var(--text-on-dark);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), var(--e1);
+}
+[data-theme="dark"] .tab[aria-pressed="true"] { color: #14181d; }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--chip-h);
+  padding: 0 12px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--glass-line);
+  background: var(--glass);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+}
+.chip .icon { color: var(--muted); }
+
+/* ---------- 11. Поля ---------- */
+.field { display: grid; gap: 8px; }
+.field__label { font-size: 13px; font-weight: 500; color: var(--muted); }
+.field__box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: var(--ctl-h);
+  padding: 0 14px;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--glass-line);
+  background: var(--field-bg);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  transition: box-shadow var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
+}
+.field__box:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft), inset 0 1px 0 var(--glass-highlight);
+}
+.field__box .icon { color: var(--muted); }
+.field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  font-size: 15px;
+}
+.field input::placeholder { color: var(--muted); }
+.field--error .field__box { border-color: var(--danger); box-shadow: 0 0 0 3px var(--danger-bg); }
+.field--error .field__box .icon, .field__hint { color: var(--danger); }
+.field__hint { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+
+/* ---------- 12. Карточки ---------- */
+.card {
+  background: linear-gradient(180deg, var(--glass), var(--glass-tint));
+  border: 1px solid var(--glass-line);
+  border-radius: var(--r-md);
+  padding: var(--pad-card);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--e1);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(140%);
+  backdrop-filter: blur(var(--blur)) saturate(140%);
+}
+.card--link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  transition: transform var(--t-base) var(--ease-out), box-shadow var(--t-base) var(--ease-out);
+}
+.card--link:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 var(--glass-highlight), var(--e2); }
+
+.panel {
+  background: linear-gradient(180deg, var(--glass), var(--glass-tint));
+  border: 1px solid var(--glass-line);
+  border-radius: var(--r-lg);
+  padding: var(--pad-panel);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--e3);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(140%);
+  backdrop-filter: blur(var(--blur)) saturate(140%);
+}
+
+.divider {
+  height: 1px;
+  margin: 16px;
+  border: 0;
+  background: var(--line);
+}
+
+/* ---------- 13. Кольцо таймера и прогресс ---------- */
+.ring { width: 160px; height: 160px; display: block; }
+.ring circle { fill: none; stroke-width: 6; }
+.ring__track { stroke: var(--line); }
+.ring__arc {
+  stroke: url(#ringGrad);
+  stroke-linecap: round;
+  stroke-dasharray: 377;
+  stroke-dashoffset: 101;
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+  transition: stroke-dashoffset 500ms var(--ease-out);
+}
+.ring-stop-a { stop-color: var(--ring-from); }
+.ring-stop-b { stop-color: var(--ring-to); }
+
+.progress {
+  height: 6px;
+  border-radius: var(--r-full);
+  background: var(--line);
+  overflow: hidden;
+}
+.progress__bar {
+  height: 100%;
+  width: 62%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--prog-from), var(--prog-to));
+  transition: width 240ms var(--ease-out);
+}
+
+/* ---------- 14. Бейджи, тосты, баннеры ---------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  width: fit-content;
+  padding: 4px 10px;
+  border-radius: var(--r-full);
+  background: var(--accent-soft);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+}
+.badge--danger { background: var(--danger-bg); color: var(--danger); }
+
+.toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(360px, calc(100vw - 48px));
+  padding: 14px 16px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--glass-line);
+  background: linear-gradient(180deg, var(--glass-strong), var(--glass-tint));
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--e3);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
+  transform: translateY(12px);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform var(--t-base) var(--ease-out), opacity var(--t-base) var(--ease-out);
+}
+.toast.is-open { transform: none; opacity: 1; pointer-events: auto; }
+.toast__close { margin-left: auto; display: grid; place-items: center; border: 0; background: transparent; color: var(--muted); padding: 2px; }
+
+.offline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--r-sm);
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-line);
+  font-size: 13px;
+  color: var(--text);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.offline .icon { color: var(--muted); }
+
+/* ---------- 15. Empty / skeleton ---------- */
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: var(--section-gap) var(--pad-panel);
+  text-align: center;
+}
+.empty .icon { color: var(--muted); }
+.empty__text { max-width: 340px; }
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-xs);
+  background: rgba(255, 255, 255, 0.28);
+}
+[data-theme="dark"] .skeleton { background: rgba(255, 255, 255, 0.08); }
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  animation: shimmer 1.6s linear infinite;
+}
+[data-theme="dark"] .skeleton::after {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+}
+.skeleton--line { height: 12px; }
+.skeleton--title { height: 20px; width: 55%; }
+.skeleton--avatar { width: 40px; height: 40px; border-radius: var(--r-full); }
+
+@keyframes shimmer {
+  to { transform: translateX(100%); }
+}
+
+/* ---------- 16. Утилиты ---------- */
+.wrap {
+  width: min(1120px, 100% - 48px);
+  margin-inline: auto;
+}
+@media (max-width: 640px) {
+  .wrap { width: calc(100% - 32px); }
+}
+.stack { display: grid; gap: var(--gap); }
+.row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.spread { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.section { padding-block: var(--section-gap); }
+.section > .t-overline { margin-bottom: 8px; }
+.section > .t-h2 { margin-bottom: 24px; }
+.grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--gap); }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ---------- 17. Свотчи токенов ---------- */
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+.swatch {
+  border-radius: var(--r-sm);
+  border: 1px solid var(--glass-line);
+  overflow: hidden;
+  background: var(--glass);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+.swatch__chip { height: 52px; }
+.swatch__meta { padding: 8px 10px; display: grid; gap: 2px; }
+.swatch__name { font-size: 12px; font-weight: 600; }
+.swatch__value { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* ---------- 18. Движение: reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .skeleton::after { display: none; }
+}
+
+/* ---------- 19. Мобильная адаптация ---------- */
+@media (max-width: 640px) {
+  .toast { right: 16px; left: 16px; bottom: 16px; max-width: none; }
+  .section { padding-block: 32px; }
+  .panel { padding: 18px; }
+  .ring { width: 124px; height: 124px; }
+}

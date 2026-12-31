@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light" data-density="comfy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Светлое жидкое стекло — демо дизайн-системы</title>
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Демонстрация дизайн-системы «Светлое жидкое стекло»: токены, компоненты, состояния, светлая и тёмная темы.">
+
+<script>
+  /* Тема и плотность применяются до первой отрисовки — без «вспышки» */
+  (function () {
+    var mode = localStorage.getItem('glass-theme') || 'system';
+    var resolved = mode === 'system'
+      ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      : mode;
+    var root = document.documentElement;
+    root.dataset.theme = resolved;
+    root.dataset.themeMode = mode;
+    root.dataset.density = localStorage.getItem('glass-density') || 'comfy';
+  })();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Inter+Tight:wght@100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+</head>
+<body>
+
+<!-- Иконки Lucide: сетка 24, штрих 1.5 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+    <symbol id="i-cloud-off" viewBox="0 0 24 24"><path d="m2 2 20 20"/><path d="M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193"/><path d="M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></symbol>
+    <symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  </defs>
+</svg>
+
+<a class="sr-only" href="#main">Перейти к содержимому</a>
+
+<!-- ================= Шапка ================= -->
+<header class="wrap" style="padding-block:24px">
+  <div class="spread">
+    <div>
+      <div class="wordmark">Стекло</div>
+      <span class="wordmark__descriptor">Дизайн-система · v1.2</span>
+    </div>
+
+    <div class="row" style="gap:8px">
+      <div class="tabs" role="group" aria-label="Тема оформления">
+        <button class="tab" data-theme-set="light" aria-pressed="false" title="Светлая">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-sun"/></svg>
+          <span class="sr-only">Светлая</span>
+        </button>
+        <button class="tab" data-theme-set="dark" aria-pressed="false" title="Тёмная">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-moon"/></svg>
+          <span class="sr-only">Тёмная</span>
+        </button>
+        <button class="tab" data-theme-set="system" aria-pressed="true" title="Как в системе">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-monitor"/></svg>
+          <span class="sr-only">Системная</span>
+        </button>
+      </div>
+
+      <div class="tabs" role="group" aria-label="Плотность интерфейса">
+        <button class="tab" data-density-set="comfy" aria-pressed="true">Comfy</button>
+        <button class="tab" data-density-set="compact" aria-pressed="false">Compact</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ================= Hero ================= -->
+  <section class="wrap" style="padding-block:16px 48px">
+    <div class="panel" style="padding:clamp(20px,4vw,40px)">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:32px;align-items:center">
+
+        <div class="stack" style="gap:20px">
+          <span class="badge">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-circle-check"/></svg>
+            Токены и компоненты
+          </span>
+          <h1 class="t-display">Спокойный интерфейс<br>из света и стекла</h1>
+          <p class="t-body-lg muted" style="max-width:46ch">
+            Холодный серо-стальной фон, полупрозрачные панели с размытием и мягкой тенью.
+            Цвета почти нет — только серый, белый и графит. Единственный акцент — приглушённый
+            кирпичный для ошибок.
+          </p>
+          <div class="row">
+            <button class="btn btn--primary" data-toast>
+              <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>
+              Сохранить
+            </button>
+            <button class="btn btn--ghost" data-toast>
+              <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
+              Добавить
+            </button>
+            <button class="btn btn--ghost btn--icon" aria-label="Настройки">
+              <svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Карточка с кольцом таймера -->
+        <div class="card" style="display:grid;gap:20px;justify-items:center;text-align:center">
+          <div class="row" style="justify-content:center;gap:8px">
+            <span class="badge"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-timer"/></svg> Фокус</span>
+            <span class="t-caption muted">сессия 3 из 5</span>
+          </div>
+
+          <div style="position:relative;display:grid;place-items:center">
+            <svg class="ring" viewBox="0 0 140 140" role="img" aria-label="Осталось 73 процента сессии">
+              <defs>
+                <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop class="ring-stop-a" offset="0%"/>
+                  <stop class="ring-stop-b" offset="100%"/>
+                </linearGradient>
+              </defs>
+              <circle class="ring__track" cx="70" cy="70" r="60"/>
+              <circle class="ring__arc" cx="70" cy="70" r="60"/>
+            </svg>
+            <div style="position:absolute;display:grid;justify-items:center">
+              <span class="t-timer" id="timerValue" style="font-size:clamp(28px,4vw,48px)">24:18</span>
+              <span class="t-caption muted">осталось</span>
+            </div>
+          </div>
+
+          <div style="width:100%;display:grid;gap:8px">
+            <div class="progress" role="progressbar" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100" aria-label="Прогресс урока">
+              <div class="progress__bar" id="progressBar"></div>
+            </div>
+            <span class="t-caption muted" style="text-align:left">Урок 3 из 5 · 62%</span>
+          </div>
+
+          <div class="row" style="width:100%;justify-content:center">
+            <button class="btn btn--primary" id="ringStep" style="flex:1">Следующий шаг</button>
+            <button class="btn btn--ghost btn--icon" aria-label="Сбросить">
+              <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Токены ================= -->
+  <section class="wrap section" style="padding-top:0">
+    <p class="t-overline muted">01 · Палитра</p>
+    <h2 class="t-h2">Токены</h2>
+
+    <div class="swatches" id="swatches"></div>
+  </section>
+
+  <!-- ================= Типографика ================= -->
+  <section class="wrap section" style="padding-top:0">
+    <p class="t-overline muted">02 · Типографика</p>
+    <h2 class="t-h2">Inter · Inter Tight</h2>
+
+    <div class="panel stack" style="gap:20px">
+      <div style="display:grid;gap:16px">
+        <div class="wordmark" style="font-size:72px">Culture</div>
+        <div class="t-caption muted">Вордмарк: Inter Tight 800 · трекинг −0.045em</div>
+      </div>
+      <hr class="divider" style="margin:0">
+      <p class="t-display" style="font-size:40px">Display 800</p>
+      <p class="t-h1">H1 700 · заголовок страницы</p>
+      <p class="t-h2">H2 600 · секция</p>
+      <p class="t-h3">H3 600 · карточка</p>
+      <p class="t-body-lg">Body large 17 · вводный текст для блока с пояснением.</p>
+      <p class="t-body">Body 15 · основной текст интерфейса. Строка не длиннее 68 символов, чтобы читалась спокойно.</p>
+      <p class="t-caption muted">Caption 13 · метаданные и подписи</p>
+      <p class="t-overline muted">Overline 11 · uppercase +0.04em</p>
+    </div>
+  </section>
+
+  <!-- ================= Компоненты ================= -->
+  <section class="wrap section" style="padding-top:0">
+    <p class="t-overline muted">03 · Компоненты</p>
+    <h2 class="t-h2">Кнопки, вкладки, поля</h2>
+
+    <div class="grid-cards">
+
+      <div class="card stack">
+        <span class="t-caption muted">Кнопки</span>
+        <button class="btn btn--primary">Сохранить</button>
+        <button class="btn btn--ghost">Отмена</button>
+        <button class="btn btn--danger">
+          <svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>
+          Удалить
+        </button>
+        <button class="btn btn--primary" disabled>Недоступно</button>
+      </div>
+
+      <div class="card stack">
+        <span class="t-caption muted">Вкладки и чипы</span>
+        <div class="tabs" role="tablist" aria-label="Разделы">
+          <button class="tab" role="tab" aria-selected="true">Обзор</button>
+          <button class="tab" role="tab" aria-selected="false">Уроки</button>
+          <button class="tab" role="tab" aria-selected="false">Прогресс</button>
+        </div>
+        <div class="row">
+          <span class="chip"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-timer"/></svg> 25 мин</span>
+          <span class="chip"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-circle-check"/></svg> Готово</span>
+          <span class="badge badge--danger">2 ошибки</span>
+        </div>
+      </div>
+
+      <div class="card stack">
+        <span class="t-caption muted">Поля</span>
+        <div class="field">
+          <label class="field__label" for="f-name">Название</label>
+          <div class="field__box">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-image"/></svg>
+            <input id="f-name" type="text" placeholder="Например, утренний фокус">
+          </div>
+        </div>
+        <div class="field field--error">
+          <label class="field__label" for="f-mail">E-mail</label>
+          <div class="field__box">
+            <input id="f-mail" type="email" value="user@" aria-invalid="true">
+          </div>
+          <span class="field__hint">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"/></svg>
+            Проверьте адрес
+          </span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="grid-cards" style="margin-top:var(--gap)">
+      <a class="card card--link" href="#">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+          <span class="badge">Урок</span>
+          <span class="t-caption muted">12 мин</span>
+        </div>
+        <h3 class="t-h3" style="margin-bottom:6px">Тишина как интерфейс</h3>
+        <p class="t-body muted">Как убрать лишнее и оставить только свет, воздух и одну кнопку.</p>
+      </a>
+      <a class="card card--link" href="#">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+          <span class="badge">Практика</span>
+          <span class="t-caption muted">8 мин</span>
+        </div>
+        <h3 class="t-h3" style="margin-bottom:6px">Стекло и воздух</h3>
+        <p class="t-body muted">Полупрозрачные панели без «мути»: грань, кромка, тень.</p>
+      </a>
+      <a class="card card--link" href="#">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+          <span class="badge">Чтение</span>
+          <span class="t-caption muted">5 мин</span>
+        </div>
+        <h3 class="t-h3" style="margin-bottom:6px">Один цвет</h3>
+        <p class="t-body muted">Почему единственный акцент делает интерфейс дороже.</p>
+      </a>
+    </div>
+  </section>
+
+  <!-- ================= Состояния ================= -->
+  <section class="wrap section" style="padding-top:0">
+    <p class="t-overline muted">04 · Состояния</p>
+    <h2 class="t-h2">Служебные экраны</h2>
+
+    <div class="grid-cards" style="align-items:start">
+
+      <div class="card empty" style="padding:32px 20px">
+        <svg class="icon icon--lg" aria-hidden="true"><use href="#i-inbox"/></svg>
+        <h3 class="t-h3">Пока пусто</h3>
+        <p class="t-body muted empty__text">Создайте первую сессию — она появится здесь.</p>
+        <button class="btn btn--primary" data-toast>Создать</button>
+      </div>
+
+      <div class="card stack" aria-busy="true" aria-label="Загрузка">
+        <div class="row" style="gap:12px">
+          <div class="skeleton skeleton--avatar"></div>
+          <div style="flex:1;display:grid;gap:8px">
+            <div class="skeleton skeleton--title"></div>
+            <div class="skeleton skeleton--line" style="width:80%"></div>
+          </div>
+        </div>
+        <div class="skeleton" style="height:96px"></div>
+        <div class="skeleton skeleton--line"></div>
+        <div class="skeleton skeleton--line" style="width:60%"></div>
+      </div>
+
+      <div class="card stack">
+        <span class="offline">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-cloud-off"/></svg>
+          Нет соединения
+          <button class="btn btn--ghost" style="height:28px;padding:0 10px;margin-left:auto;font-size:13px" data-toast>Повторить</button>
+        </span>
+        <div class="field field--error" style="margin-top:4px">
+          <label class="field__label" for="f-err">Комментарий</label>
+          <div class="field__box"><input id="f-err" type="text" placeholder="Обязательное поле" aria-invalid="true"></div>
+          <span class="field__hint">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"/></svg>
+            Заполните поле
+          </span>
+        </div>
+        <button class="btn btn--ghost" data-toast>Показать тост</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= Правила ================= -->
+  <section class="wrap section" style="padding-top:0">
+    <p class="t-overline muted">05 · Правила</p>
+    <h2 class="t-h2">Коротко</h2>
+    <div class="grid-cards">
+      <div class="card"><h3 class="t-h3" style="margin-bottom:6px">Стекло в два слоя</h3><p class="t-body muted">Больше двух вложенных панелей — «муть». Текст всегда графит, не белый.</p></div>
+      <div class="card"><h3 class="t-h3" style="margin-bottom:6px">Один акцент</h3><p class="t-body muted">Красный только для ошибок и удаления. Всё остальное — свет и прозрачность.</p></div>
+      <div class="card"><h3 class="t-h3" style="margin-bottom:6px">Тень мягкая</h3><p class="t-body muted">Никаких жёстких чёрных границ и «грязных» свечений вокруг блоков.</p></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="wrap" style="padding-block:24px 40px">
+  <hr class="divider" style="margin:0 0 16px">
+  <div class="spread">
+    <span class="t-caption muted">Светлое жидкое стекло · DESIGN.md v1.2</span>
+    <span class="t-caption muted">Web · Android · Desktop</span>
+  </div>
+</footer>
+
+<!-- Тост -->
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>
+  <span class="t-body" id="toastText">Готово</span>
+  <button class="toast__close" id="toastClose" aria-label="Закрыть">
+    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-x"/></svg>
+  </button>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

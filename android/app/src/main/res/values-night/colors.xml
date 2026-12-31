@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Тёмная тема виджета (values-night) -->
+    <color name="widget_bg_top">#F2242B33</color>
+    <color name="widget_bg_bottom">#F20E1115</color>
+    <color name="widget_border">#38FFFFFF</color>
+    <color name="widget_text">#E9EDF2</color>
+    <color name="widget_muted">#A6E9EDF2</color>
+    <color name="widget_accent">#F2F6FA</color>
+    <color name="widget_pill">#1FFFFFFF</color>
+    <color name="widget_day_today">#29FFFFFF</color>
+</resources>

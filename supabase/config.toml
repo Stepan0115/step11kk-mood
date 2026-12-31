@@ -1,0 +1,4 @@
+project_id = "step11kk-mood"
+
+[functions.send-reminders]
+verify_jwt = true

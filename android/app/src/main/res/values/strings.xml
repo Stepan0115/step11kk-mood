@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Step11kk Mood</string>
+    <string name="title_activity_main">Step11kk Mood</string>
+    <string name="package_name">com.step11kk.mood</string>
+    <string name="custom_url_scheme">com.step11kk.mood</string>
+    <string name="notification_channel_name">Напоминания о настроении</string>
+    <string name="notification_channel_description">Ежедневное напоминание оценить прошедший день</string>
+    <string name="widget_description">Быстрая оценка дня и настроение за последние 7 дней</string>
+    <string name="widget_title">Step11kk Mood</string>
+</resources>

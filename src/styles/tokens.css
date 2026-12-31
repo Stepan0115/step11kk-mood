@@ -1,0 +1,360 @@
+/* ============================================================================
+   Step11kk Mood — токены дизайн-системы «Светлое жидкое стекло»
+   Значения синхронизированы с design/DESIGN.md и design/demo/tokens.css.
+   Компоненты не содержат hex — только var(--token).
+   ========================================================================== */
+
+:root {
+  --font-sans: 'Inter Variable', 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Inter Tight Variable', 'Inter Tight', 'Inter Variable', 'Helvetica Neue', Arial, sans-serif;
+  --font-emoji: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', 'Twemoji Mozilla', sans-serif;
+
+  /* фон и база */
+  --bg: #aeb5bf;
+  --bg-top: #cdd2d9;
+  --bg-bottom: #8e97a3;
+  --glow-1: rgba(255, 255, 255, 0.62);
+  --spot-cool: rgba(137, 147, 160, 0.88);
+  --spot-deep: rgba(72, 82, 96, 0.6);
+
+  /* текст и линии */
+  --text: #1b2027;
+  --muted: rgba(27, 32, 39, 0.62);
+  --line: rgba(24, 29, 36, 0.16);
+  --text-on-dark: #ffffff;
+  --on-accent: #ffffff;
+
+  /* стекло */
+  --glass: rgba(255, 255, 255, 0.34);
+  --glass-strong: rgba(255, 255, 255, 0.5);
+  --field-bg: rgba(255, 255, 255, 0.38);
+  --glass-line: rgba(255, 255, 255, 0.58);
+  --glass-highlight: rgba(255, 255, 255, 0.75);
+  --glass-shadow: rgba(20, 26, 34, 0.16);
+  --glass-tint: rgba(30, 36, 44, 0.06);
+  --blur: 22px;
+  --track: rgba(24, 29, 36, 0.1);
+
+  /* акцент */
+  --accent: #2b3138;
+  --accent-strong: #14181d;
+  --accent-soft: rgba(24, 29, 36, 0.12);
+  --pill-a: #4a515b;
+  --pill-b: #1c2128;
+  --btn-a: #4c535d;
+  --btn-b: #1e232a;
+  --btn-a-hover: #59616c;
+  --btn-b-hover: #272d35;
+  --ring-from: #8e99a6;
+  --ring-to: #1b2027;
+  --prog-from: #7c8794;
+  --prog-to: #1b2027;
+
+  /* семантика */
+  --danger: #9e3e34;
+  --danger-bg: rgba(158, 62, 52, 0.1);
+  --danger-line: rgba(158, 62, 52, 0.24);
+
+  /* геометрия / плотность (comfy) */
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r-lg: 20px;
+  --r-full: 999px;
+  --row-h: 56px;
+  --ctl-h: 44px;
+  --tab-h: 34px;
+  --chip-h: 34px;
+  --pad-card: 20px;
+  --pad-panel: 24px;
+  --pad-modal: 32px;
+  --gap: 16px;
+  --section-gap: 48px;
+
+  /* тени */
+  --e1: 0 1px 2px rgba(20, 26, 34, 0.1), 0 4px 12px -4px rgba(20, 26, 34, 0.1);
+  --e2: 0 8px 24px -8px rgba(20, 26, 34, 0.16), 0 2px 6px rgba(20, 26, 34, 0.06);
+  --e3: 0 24px 48px -12px rgba(20, 26, 34, 0.24), 0 4px 12px -4px rgba(20, 26, 34, 0.12);
+
+  /* движение */
+  --t-fast: 140ms;
+  --t-base: 240ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+
+  color-scheme: light;
+}
+
+/* ---------- Тёмная тема ---------- */
+[data-theme='dark'] {
+  --bg: #161a1f;
+  --bg-top: #242b33;
+  --bg-bottom: #0e1115;
+  --glow-1: rgba(255, 255, 255, 0.1);
+  --spot-cool: rgba(70, 84, 102, 0.55);
+  --spot-deep: rgba(4, 6, 9, 0.7);
+
+  --text: #e9edf2;
+  --muted: rgba(233, 237, 242, 0.64);
+  --line: rgba(255, 255, 255, 0.12);
+  --on-accent: #14181d;
+
+  --glass: rgba(255, 255, 255, 0.07);
+  --glass-strong: rgba(255, 255, 255, 0.11);
+  --field-bg: rgba(255, 255, 255, 0.08);
+  --glass-line: rgba(255, 255, 255, 0.18);
+  --glass-highlight: rgba(255, 255, 255, 0.28);
+  --glass-shadow: rgba(0, 0, 0, 0.44);
+  --glass-tint: rgba(0, 0, 0, 0.18);
+  --track: rgba(255, 255, 255, 0.1);
+
+  --accent: #c9d2dc;
+  --accent-strong: #eff3f7;
+  --accent-soft: rgba(255, 255, 255, 0.14);
+  --pill-a: #e7ecf2;
+  --pill-b: #b9c2ce;
+  --btn-a: #e7ecf2;
+  --btn-b: #b9c2ce;
+  --btn-a-hover: #f2f6fa;
+  --btn-b-hover: #c6cfda;
+  --ring-from: #5f6a78;
+  --ring-to: #e7ecf2;
+  --prog-from: #5f6a78;
+  --prog-to: #e7ecf2;
+
+  --danger: #d9705f;
+  --danger-bg: rgba(217, 112, 95, 0.14);
+  --danger-line: rgba(217, 112, 95, 0.3);
+
+  --e1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 12px -4px rgba(0, 0, 0, 0.24);
+  --e2: 0 8px 24px -8px rgba(0, 0, 0, 0.4), 0 2px 6px rgba(0, 0, 0, 0.2);
+  --e3: 0 24px 48px -12px rgba(0, 0, 0, 0.55), 0 4px 12px -4px rgba(0, 0, 0, 0.3);
+
+  color-scheme: dark;
+}
+
+/* ---------- Плотность ---------- */
+[data-density='compact'] {
+  --row-h: 40px;
+  --ctl-h: 36px;
+  --tab-h: 30px;
+  --chip-h: 28px;
+  --pad-card: 14px;
+  --pad-panel: 18px;
+  --pad-modal: 24px;
+  --gap: 10px;
+  --section-gap: 32px;
+}
+
+/* ---------- База ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  background-color: var(--bg);
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(60% 45% at 78% 8%, var(--glow-1), transparent 70%),
+    radial-gradient(55% 50% at 12% 30%, var(--spot-cool), transparent 72%),
+    radial-gradient(70% 45% at 50% 108%, var(--spot-deep), transparent 70%),
+    linear-gradient(180deg, var(--bg-top) 0%, var(--bg) 48%, var(--bg-bottom) 100%);
+  background-attachment: fixed;
+  transition: color var(--t-base) var(--ease-out), background-color var(--t-base) var(--ease-out);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+@media (max-width: 768px) {
+  body {
+    background-attachment: scroll;
+  }
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 1px var(--accent);
+  border-radius: inherit;
+}
+
+.emoji {
+  font-family: var(--font-emoji);
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1;
+  display: inline-block;
+}
+
+/* ---------- Типографика ---------- */
+.t-display {
+  font-family: var(--font-display);
+  font-size: clamp(36px, 5vw, 56px);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.t-h1 {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3.6vw, 40px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.t-h2 {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+.t-h3 {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+.t-body-lg {
+  font-size: 17px;
+  line-height: 1.5;
+}
+.t-body {
+  font-size: 15px;
+  line-height: 1.5;
+}
+.t-label {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.t-caption {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+}
+.t-overline {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.t-display,
+.mono-num {
+  font-variant-numeric: tabular-nums;
+}
+.muted {
+  color: var(--muted);
+}
+
+/* ---------- Вордмарк ---------- */
+.wordmark {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 24px;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+  color: var(--text);
+}
+.wordmark__descriptor {
+  display: block;
+  margin-top: 5px;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---------- Утилиты ---------- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.spread {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.stack {
+  display: grid;
+  gap: var(--gap);
+}
+.grow {
+  flex: 1 1 auto;
+}
+
+/* ---------- Движение: reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .skeleton::after {
+    display: none;
+  }
+}

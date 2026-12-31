@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#2B3138</color>
+    <color name="colorPrimaryDark">#161A1F</color>
+    <color name="colorAccent">#C9D2DC</color>
+    <color name="notification_accent">#5F6A78</color>
+
+    <!-- Светлая тема виджета: «светлое жидкое стекло» -->
+    <color name="widget_bg_top">#F2FFFFFF</color>
+    <color name="widget_bg_bottom">#D9E3E8EE</color>
+    <color name="widget_border">#CCFFFFFF</color>
+    <color name="widget_text">#1B2027</color>
+    <color name="widget_muted">#991B2027</color>
+    <color name="widget_accent">#1B2027</color>
+    <color name="widget_pill">#CCFFFFFF</color>
+    <color name="widget_day_today">#1F1B2027</color>
+</resources>
