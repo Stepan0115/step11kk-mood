@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Step11kk Mood — личный дневник настроения: одна оценка в день, статистика, напоминания и виджет." />
+    <meta name="theme-color" content="#AEB5BF" />
+    <meta name="author" content="Step11kk" />
+    <link rel="author" href="https://t.me/Step11kk" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Step11kk Mood" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="icon" href="./favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <title>Step11kk Mood</title>
+    <script>
+      // Применяем тему, плотность и язык до первой отрисовки — без «вспышки».
+      (function () {
+        try {
+          var root = document.documentElement;
+          var pref = localStorage.getItem('mood.theme');
+          var dark =
+            pref === 'dark' ||
+            ((pref === 'system' || !pref) &&
+              window.matchMedia &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          root.setAttribute('data-theme', dark ? 'dark' : 'light');
+          var density = localStorage.getItem('mood.density');
+          if (density === 'compact' || density === 'comfy') root.setAttribute('data-density', density);
+          var lang = localStorage.getItem('mood.lang');
+          if (lang === 'ru' || lang === 'en') root.setAttribute('lang', lang);
+        } catch (e) {}
+      })();
+    </script>
+    <script type="module" crossorigin src="./assets/index-XRCX-o5O.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-B4fI9Dss.css">
+  <link rel="manifest" href="./manifest.webmanifest"></head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
