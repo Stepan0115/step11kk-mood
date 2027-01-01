@@ -17,6 +17,7 @@ android/app/build/
 android/capacitor-cordova-android-plugins/build/
 android/local.properties
 *.apk
+!public/download/Step11kk-Mood.apk
 *.aab
 *.keystore
 *.jks

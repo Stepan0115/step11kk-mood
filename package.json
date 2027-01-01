@@ -14,8 +14,10 @@
     "icons": "node scripts/generate-icons.mjs",
     "android:assets": "node scripts/generate-android-assets.mjs",
     "deploy:pages": "node scripts/deploy-pages.mjs",
-    "android:sync": "pnpm build && cap sync android",
-    "android:apk": "cd android && gradlew.bat assembleDebug"
+    "android:sync": "pnpm build && node -e \"require('node:fs').rmSync('dist/download',{recursive:true,force:true})\" && cap sync android",
+    "android:apk": "cd android && gradlew.bat assembleDebug",
+    "backend:dev": "convex dev",
+    "backend:deploy": "convex deploy"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.1",
@@ -40,6 +42,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "convex": "^1.52.0",
     "sharp": "^0.35.6",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",

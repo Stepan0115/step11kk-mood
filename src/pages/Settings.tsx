@@ -10,6 +10,7 @@ import {
   FileJson,
   FileSpreadsheet,
   FileText,
+  Globe,
   Info,
   LogIn,
   LogOut,
@@ -38,6 +39,7 @@ import {
   planImport,
   type ParsedBackup,
 } from '../lib/backup';
+import { isBackendConfigured } from '../lib/backend';
 import { applyImportPlan, db, tombstoneAllEntries } from '../lib/db';
 import { addDaysISO } from '../lib/dates';
 import { fileDate, saveTextFile } from '../lib/files';
@@ -45,8 +47,15 @@ import { Capacitor } from '@capacitor/core';
 import { getNotificationPermission, requestNotificationPermission, showTestNotification, type PermissionState } from '../lib/notify';
 import { disablePush, enablePush, hasActivePushSubscription, pushEnvironment } from '../lib/push';
 import { getActiveEntries } from '../lib/stats';
-import { APP_VERSION, isValidReminderTime } from '../lib/settings';
-import { isSupabaseConfigured } from '../lib/supabase';
+import {
+  ANDROID_APK_FILENAME,
+  ANDROID_APK_URL,
+  APP_VERSION,
+  AUTHOR_HANDLE,
+  AUTHOR_URL,
+  isValidReminderTime,
+  SITE_URL,
+} from '../lib/settings';
 import { signInWithEmail, signOutUser, signUpWithEmail, syncNow, useSyncState } from '../lib/sync';
 import type { Density, ImportMode, Language, Settings, ThemeMode } from '../lib/types';
 
@@ -602,7 +611,7 @@ export function SettingsPage() {
             </div>
           </div>
 
-          {!isSupabaseConfigured || !sync.configured ? (
+          {!isBackendConfigured || !sync.configured ? (
             <p className="t-body muted">{t('settings.account.notConfigured')}</p>
           ) : sync.user ? (
             <>
@@ -842,14 +851,50 @@ export function SettingsPage() {
           <div className="row">
             <span className="badge">{t('settings.about.version', { version: APP_VERSION })}</span>
             <span className="badge">
-              {isSupabaseConfigured ? (
+              {isBackendConfigured ? (
                 <Cloud className="icon icon--sm" aria-hidden="true" />
               ) : (
                 <Smartphone className="icon icon--sm" aria-hidden="true" />
               )}
-              {isSupabaseConfigured ? t('settings.about.cloud') : t('settings.about.local')}
+              {isBackendConfigured ? t('settings.about.cloud') : t('settings.about.local')}
             </span>
           </div>
+          <p className="t-caption muted">{t('settings.about.author', { handle: AUTHOR_HANDLE })}</p>
+          <div className="row">
+            <a
+              className="btn btn--ghost"
+              href={AUTHOR_URL}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={t('settings.about.telegramAria', { handle: AUTHOR_HANDLE })}
+            >
+              <Send className="icon icon--sm" aria-hidden="true" />
+              {t('settings.about.telegram', { handle: AUTHOR_HANDLE })}
+            </a>
+            {Capacitor.isNativePlatform() ? (
+              <a
+                className="btn btn--ghost"
+                href={SITE_URL}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={t('settings.about.siteAria')}
+              >
+                <Globe className="icon icon--sm" aria-hidden="true" />
+                {t('settings.about.site')}
+              </a>
+            ) : (
+              <a
+                className="btn btn--ghost"
+                href={ANDROID_APK_URL}
+                download={ANDROID_APK_FILENAME}
+                aria-label={t('settings.about.apkAria')}
+              >
+                <Download className="icon icon--sm" aria-hidden="true" />
+                {t('settings.about.apk')}
+              </a>
+            )}
+          </div>
+          <p className="t-caption muted">{t('settings.about.apkHint')}</p>
         </section>
       </div>
 

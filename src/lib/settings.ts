@@ -6,6 +6,15 @@ export const REMINDER_TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 export const APP_NAME = 'Step11kk Mood';
 export const APP_VERSION = '1.0.0';
 
+export const AUTHOR_NAME = 'Step11kk';
+export const AUTHOR_HANDLE = '@Step11kk';
+export const AUTHOR_URL = 'https://t.me/Step11kk';
+/** Опубликованный сайт (PWA). */
+export const SITE_URL = 'https://stepan0115.github.io/step11kk-mood/';
+/** APK лежит рядом с сайтом: public/download/Step11kk-Mood.apk. */
+export const ANDROID_APK_URL = './download/Step11kk-Mood.apk';
+export const ANDROID_APK_FILENAME = 'Step11kk-Mood.apk';
+
 export function isValidReminderTime(value: unknown): value is string {
   return typeof value === 'string' && REMINDER_TIME_RE.test(value);
 }

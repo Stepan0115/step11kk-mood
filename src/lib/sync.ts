@@ -1,11 +1,10 @@
 import { useSyncExternalStore } from 'react';
-import type { Session } from '@supabase/supabase-js';
+import { backendGet, backendPost, isBackendConfigured } from './backend';
 import { isValidISODate } from './dates';
 import { db, loadSettings, putMergedEntries, saveSettings } from './db';
-import { entriesDiffer, entriesToPush, mergeEntries, remoteToEntry } from './merge';
+import { entriesDiffer, mergeEntries, remoteToEntry } from './merge';
 import { isValidScore } from './score';
 import { isLanguage, isThemeMode, isValidReminderTime, localTimezone } from './settings';
-import { isSupabaseConfigured, supabase } from './supabase';
 import type { Entry, RemoteEntry, RemoteProfile } from './types';
 
 export interface SyncUser {
@@ -25,14 +24,32 @@ export interface SyncState {
 type AuthResult = { ok: true } | { ok: false; error: string };
 type SignUpResult = { ok: true; needsConfirmation: boolean } | { ok: false; error: string };
 
+interface AuthResponse {
+  ok: boolean;
+  token?: string;
+  user?: SyncUser;
+  error?: string;
+}
+
+interface SyncResponse {
+  ok: boolean;
+  entries?: RemoteEntry[];
+  profile?: RemoteProfile | null;
+  error?: string;
+}
+
+const STORAGE_KEY = 'step11kk-mood-session';
+
 let state: SyncState = {
-  configured: isSupabaseConfigured,
+  configured: isBackendConfigured,
   user: null,
   status: 'idle',
   error: null,
   lastSyncedAt: null,
   authBusy: false,
 };
+
+let sessionToken: string | null = null;
 
 const listeners = new Set<() => void>();
 
@@ -54,51 +71,86 @@ export function useSyncState(): SyncState {
   return useSyncExternalStore(subscribe, getSyncState, getSyncState);
 }
 
+function persistSession(token: string | null, user: SyncUser | null): void {
+  sessionToken = token;
+  try {
+    if (token && user) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ token, user }));
+    } else {
+      localStorage.removeItem(STORAGE_KEY);
+    }
+  } catch {
+    // Приватный режим / запрет localStorage — сессия проживёт до перезапуска.
+  }
+}
+
+function readStoredSession(): { token: string; user: SyncUser } | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { token?: unknown; user?: { id?: unknown; email?: unknown } };
+    if (
+      typeof parsed.token === 'string' &&
+      parsed.token &&
+      typeof parsed.user?.id === 'string' &&
+      typeof parsed.user?.email === 'string'
+    ) {
+      return { token: parsed.token, user: { id: parsed.user.id, email: parsed.user.email } };
+    }
+  } catch {
+    // повреждённая запись — просто игнорируем
+  }
+  return null;
+}
+
 let initialized = false;
 let syncTimer: ReturnType<typeof setTimeout> | null = null;
 let syncingPromise: Promise<void> | null = null;
 
 /** Вызывается один раз при старте приложения. */
 export function initSync(): void {
-  if (initialized || !supabase) return;
+  if (initialized || !isBackendConfigured) return;
   initialized = true;
 
-  supabase.auth
-    .getSession()
-    .then(({ data }) => {
-      applySession(data.session);
-    })
-    .catch(() => undefined);
+  const stored = readStoredSession();
+  if (stored) {
+    sessionToken = stored.token;
+    emit({ user: stored.user });
+    void verifyStoredSession(stored.token);
+  }
 
-  supabase.auth.onAuthStateChange((event, session) => {
-    // Откладываем вызовы Supabase наружу колбэка, чтобы избежать взаимной блокировки.
-    setTimeout(() => {
-      if (event === 'SIGNED_OUT') {
-        emit({ user: null, lastSyncedAt: null, status: 'idle', error: null });
-        return;
-      }
-      applySession(session);
-    }, 0);
+  window.addEventListener('online', () => {
+    if (state.user) scheduleSyncSoon(400);
   });
-
-  window.addEventListener('online', () => scheduleSyncSoon(400));
   window.addEventListener('offline', () => {
     if (state.user) emit({ status: 'offline' });
   });
 }
 
-function applySession(session: Session | null): void {
-  const previousId = state.user?.id ?? null;
-  const user: SyncUser | null = session?.user
-    ? { id: session.user.id, email: session.user.email ?? '' }
-    : null;
-  emit({ user });
-  if (user && previousId !== user.id) void syncNow();
+async function verifyStoredSession(token: string): Promise<void> {
+  try {
+    const response = await backendGet<{ ok: boolean; user?: SyncUser }>('/mood/session', { token });
+    if (response.status === 401 || !response.data?.ok || !response.data.user) {
+      if (sessionToken === token) {
+        persistSession(null, null);
+        emit({ user: null, status: 'idle', error: null, lastSyncedAt: null });
+      }
+      return;
+    }
+    if (sessionToken !== token) return;
+    const user: SyncUser = { id: response.data.user.id, email: response.data.user.email };
+    persistSession(token, user);
+    emit({ user });
+    await syncNow();
+  } catch {
+    // Нет сети — остаёмся с локальной сессией, синхронизация повторится позже.
+    if (state.user) emit({ status: 'offline', error: null });
+  }
 }
 
 /** Отложенная синхронизация после локальных изменений. */
 export function scheduleSyncSoon(delay = 1500): void {
-  if (!supabase || !state.user) return;
+  if (!isBackendConfigured || !state.user) return;
   if (syncTimer) clearTimeout(syncTimer);
   syncTimer = setTimeout(() => {
     syncTimer = null;
@@ -107,67 +159,69 @@ export function scheduleSyncSoon(delay = 1500): void {
 }
 
 export async function syncNow(): Promise<void> {
-  if (!supabase) return;
+  if (!isBackendConfigured) return;
   const user = state.user;
-  if (!user) return;
+  if (!user || !sessionToken) return;
   if (syncingPromise) return syncingPromise;
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
     emit({ status: 'offline', error: null });
     return;
   }
-  syncingPromise = doSync(user).finally(() => {
+  syncingPromise = doSync(user, sessionToken).finally(() => {
     syncingPromise = null;
   });
   return syncingPromise;
 }
 
-async function doSync(user: SyncUser): Promise<void> {
-  if (!supabase) return;
-  const client = supabase;
+function unavailableError(): string {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'offline';
+  return 'network';
+}
+
+async function doSync(user: SyncUser, token: string): Promise<void> {
   emit({ status: 'syncing', error: null });
   try {
-    const [entriesRes, profileRes] = await Promise.all([
-      client
-        .from('entries')
-        .select('user_id,date,score,note,created_at,updated_at,deleted')
-        .eq('user_id', user.id),
-      client.from('profiles').select('*').eq('id', user.id).maybeSingle(),
-    ]);
-    if (entriesRes.error) throw entriesRes.error;
-    if (profileRes.error) throw profileRes.error;
+    const localEntries = await db.entries.toArray();
+    const localSettings = await loadSettings();
 
-    // 1. Записи: last write wins по updatedAt, надгробия тоже синхронизируются.
-    const remoteEntries: Entry[] = ((entriesRes.data ?? []) as RemoteEntry[])
+    const response = await backendPost<SyncResponse>('/mood/sync', {
+      token,
+      entries: localEntries.map((entry) => ({
+        date: entry.date,
+        score: entry.score,
+        note: entry.note ?? '',
+        createdAt: entry.createdAt,
+        updatedAt: entry.updatedAt,
+        deleted: Boolean(entry.deleted),
+      })),
+      profile: {
+        reminder_time: localSettings.reminderTime,
+        reminder_enabled: localSettings.reminderEnabled,
+        timezone: localTimezone(),
+        language: localSettings.language,
+        theme: localSettings.theme,
+        updated_at: localSettings.updatedAt,
+      },
+    });
+
+    if (response.status === 401) {
+      persistSession(null, null);
+      emit({ user: null, status: 'idle', error: null, lastSyncedAt: null });
+      return;
+    }
+    if (!response.data?.ok) {
+      throw new Error(response.data?.error || `sync_failed_${response.status}`);
+    }
+
+    const remoteEntries: Entry[] = (response.data.entries ?? [])
       .map(remoteToEntry)
       .filter((entry) => isValidISODate(entry.date) && isValidScore(entry.score));
-
-    const localEntries = await db.entries.toArray();
     const merged = mergeEntries(localEntries, remoteEntries);
-
-    const toPush = entriesToPush(localEntries, remoteEntries).map((entry) => ({
-      user_id: user.id,
-      date: entry.date,
-      score: entry.score,
-      note: entry.note ?? '',
-      created_at: entry.createdAt,
-      updated_at: entry.updatedAt,
-      deleted: Boolean(entry.deleted),
-    }));
-
-    if (toPush.length) {
-      const { error } = await client.from('entries').upsert(toPush, { onConflict: 'user_id,date' });
-      if (error) throw error;
-    }
     if (entriesDiffer(localEntries, merged)) {
       await putMergedEntries(merged);
     }
 
-    // 2. Профиль (настройки, нужные серверу для push и второго устройства).
-    const localSettings = await loadSettings();
-    const remoteProfile = (profileRes.data as RemoteProfile | null) ?? null;
-    const timezone = localTimezone();
-    let profileApplied = false;
-
+    const remoteProfile = response.data.profile ?? null;
     if (remoteProfile && remoteProfile.updated_at > localSettings.updatedAt) {
       await saveSettings({
         reminderTime: isValidReminderTime(remoteProfile.reminder_time)
@@ -180,101 +234,88 @@ async function doSync(user: SyncUser): Promise<void> {
         language: isLanguage(remoteProfile.language) ? remoteProfile.language : localSettings.language,
         theme: isThemeMode(remoteProfile.theme) ? remoteProfile.theme : localSettings.theme,
       });
-      profileApplied = true;
     }
 
-    if (!profileApplied) {
-      const outOfSync =
-        !remoteProfile ||
-        localSettings.updatedAt > remoteProfile.updated_at ||
-        remoteProfile.reminder_time !== localSettings.reminderTime ||
-        remoteProfile.reminder_enabled !== localSettings.reminderEnabled ||
-        remoteProfile.timezone !== timezone ||
-        remoteProfile.language !== localSettings.language ||
-        remoteProfile.theme !== localSettings.theme;
-
-      if (outOfSync) {
-        const { error } = await client.from('profiles').upsert({
-          id: user.id,
-          reminder_time: localSettings.reminderTime,
-          reminder_enabled: localSettings.reminderEnabled,
-          timezone,
-          language: localSettings.language,
-          theme: localSettings.theme,
-          updated_at: localSettings.updatedAt,
-        });
-        if (error) throw error;
-      }
+    if (state.user?.id === user.id) {
+      emit({ status: 'idle', lastSyncedAt: new Date().toISOString(), error: null });
     }
-
-    emit({ status: 'idle', lastSyncedAt: new Date().toISOString(), error: null });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    const offline =
+      typeof navigator !== 'undefined' && navigator.onLine === false
+        ? true
+        : message === 'offline' || message === 'network';
     emit({ status: offline ? 'offline' : 'error', error: offline ? null : message });
   }
 }
 
 function mapAuthError(message: string): string {
   const m = message.toLowerCase();
-  if (m.includes('invalid login credentials')) return 'bad_credentials';
-  if (m.includes('already registered') || m.includes('already exists')) return 'email_taken';
-  if (m.includes('password should be at least') || m.includes('password is too short')) {
+  if (m.includes('invalid login credentials') || m.includes('bad_credentials')) return 'bad_credentials';
+  if (m.includes('already registered') || m.includes('already exists') || m.includes('email_taken')) {
+    return 'email_taken';
+  }
+  if (m.includes('password should be at least') || m.includes('password is too short') || m.includes('password_short')) {
     return 'password_short';
   }
-  if (m.includes('unable to validate email') || m.includes('invalid email')) return 'invalid_email';
-  if (m.includes('failed to fetch') || m.includes('networkerror') || m.includes('load failed')) {
+  if (m.includes('unable to validate email') || m.includes('invalid email') || m.includes('invalid_email')) {
+    return 'invalid_email';
+  }
+  if (m.includes('failed to fetch') || m.includes('networkerror') || m.includes('load failed') || m.includes('network')) {
     return 'offline';
   }
   return message;
 }
 
-function setUserFromSession(session: Session | null): SyncUser | null {
-  return session?.user ? { id: session.user.id, email: session.user.email ?? '' } : null;
-}
-
 export async function signInWithEmail(email: string, password: string): Promise<AuthResult> {
-  if (!supabase) return { ok: false, error: 'not_configured' };
+  if (!isBackendConfigured) return { ok: false, error: 'not_configured' };
   emit({ authBusy: true });
   try {
-    const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-    if (error) return { ok: false, error: mapAuthError(error.message) };
-    const user = setUserFromSession(data.session);
-    if (user) emit({ user });
+    const response = await backendPost<AuthResponse>('/mood/signin', { email: email.trim(), password });
+    if (!response.data?.ok || !response.data.token || !response.data.user) {
+      return { ok: false, error: mapAuthError(response.data?.error || 'bad_credentials') };
+    }
+    const user: SyncUser = { id: response.data.user.id, email: response.data.user.email };
+    persistSession(response.data.token, user);
+    emit({ user });
     await syncNow();
     return { ok: true };
   } catch (err) {
-    return { ok: false, error: mapAuthError(err instanceof Error ? err.message : String(err)) };
+    return { ok: false, error: mapAuthError(err instanceof Error ? err.message : unavailableError()) };
   } finally {
     emit({ authBusy: false });
   }
 }
 
 export async function signUpWithEmail(email: string, password: string): Promise<SignUpResult> {
-  if (!supabase) return { ok: false, error: 'not_configured' };
+  if (!isBackendConfigured) return { ok: false, error: 'not_configured' };
   emit({ authBusy: true });
   try {
-    const { data, error } = await supabase.auth.signUp({ email: email.trim(), password });
-    if (error) return { ok: false, error: mapAuthError(error.message) };
-    const user = setUserFromSession(data.session);
-    if (user) {
-      emit({ user });
-      await syncNow();
-      return { ok: true, needsConfirmation: false };
+    const response = await backendPost<AuthResponse>('/mood/signup', { email: email.trim(), password });
+    if (!response.data?.ok || !response.data.token || !response.data.user) {
+      return { ok: false, error: mapAuthError(response.data?.error || 'signup_failed') };
     }
-    return { ok: true, needsConfirmation: true };
+    const user: SyncUser = { id: response.data.user.id, email: response.data.user.email };
+    persistSession(response.data.token, user);
+    emit({ user });
+    await syncNow();
+    return { ok: true, needsConfirmation: false };
   } catch (err) {
-    return { ok: false, error: mapAuthError(err instanceof Error ? err.message : String(err)) };
+    return { ok: false, error: mapAuthError(err instanceof Error ? err.message : unavailableError()) };
   } finally {
     emit({ authBusy: false });
   }
 }
 
 export async function signOutUser(): Promise<void> {
-  if (!supabase) return;
+  if (!isBackendConfigured) return;
   emit({ authBusy: true });
+  const token = sessionToken;
   try {
-    await supabase.auth.signOut();
+    if (token) {
+      await backendPost('/mood/signout', { token }).catch(() => undefined);
+    }
+    persistSession(null, null);
     emit({ user: null, lastSyncedAt: null, status: 'idle', error: null });
   } finally {
     emit({ authBusy: false });
